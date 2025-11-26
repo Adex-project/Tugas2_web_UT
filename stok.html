@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stok Bahan Ajar</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/vue@3"></script>
+  <script src="js/dataBahanAjar.js"></script>
+</head>
+<body>
+  <div id="app" class="app-layout">
+    <aside class="sidebar">
+      <h2>Menu</h2>
+      <nav>
+        <a href="index.html">🏠 Menu Utama</a>
+        <a href="stok.html" class="active">📦 Stok</a>
+        <a href="tracking.html">🚚 Tracking DO</a>
+      </nav>
+      <div class="sidebar-footer">
+        <small class="muted"></small>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="content-header">
+        <h2 v-text="'Stok Bahan Ajar'"></h2>
+        <div>
+          <button class="btn" @click="openAdd">+ Tambah Bahan</button>
+          <button class="btn ghost" @click="resetAll">Reset ke Awal</button>
+        </div>
+      </header>
+
+      <section class="controls">
+        <input v-model="cari" placeholder="Cari kode atau nama..." />
+        <select v-model="filterStok">
+          <option value="all">Semua</option>
+          <option value="aman">Stok > 10</option>
+          <option value="menipis">1 - 10</option>
+          <option value="habis">0</option>
+        </select>
+        <button class="btn ghost" @click="resetCari">Reset</button>
+      </section>
+
+      <section>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama</th>
+              <th>Stok Bahan</th>
+              <th>Keterangan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="filtered.length === 0">
+              <td colspan="5" class="muted">Tidak ada data.</td>
+            </tr>
+            <tr v-for="item in filtered" :key="item.kode">
+              <td v-text="item.kode"></td>
+              <td v-text="item.nama"></td>
+              <td v-text="item.stok"></td>
+              <td>
+                <span v-if="item.stok > 10">Stok Aman</span>
+                <span v-else-if="item.stok > 0">Stok Menipis</span>
+                <span v-else>Habis</span>
+              </td>
+              <td>
+                <button class="btn small" @click="openEdit(item)">Edit</button>
+                <button class="btn danger small" @click="hapus(item.kode)">Hapus</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="summary">
+        <p v-html="stokSummaryHtml"></p>
+        <p>Total item: <strong>{{ bahanAjar.length }}</strong> — Total stok semua bahan: <strong>{{ totalStok }}</strong></p>
+      </section>
+
+      <!-- Modal (v-show to keep element in DOM for watcher demo) -->
+  <div class="modal-backdrop" v-show="showModal" @click.self="closeModal">
+    <div class="modal">
+      <h3>{{ editMode ? 'Edit Bahan' : 'Tambah Bahan' }}</h3>
+
+      <form @submit.prevent="save">
+        <label>Kode</label>
+        <input v-model="form.kode" :disabled="editMode" required />
+
+        <label>Nama</label>
+        <input v-model="form.nama" required />
+
+        <label>Stok</label>
+        <input v-model.number="form.stok" type="number" min="0" required />
+
+        <!-- validation messages using conditional rendering -->
+        <div class="muted" v-if="validationMessage" v-text="validationMessage"></div>
+
+        <div class="modal-actions">
+          <button class="btn" type="submit">{{ editMode ? 'Simpan' : 'Tambah' }}</button>
+          <button class="btn ghost" type="button" @click="closeModal">Batal</button>
+        </div>
+      </form>
+
+    </main>
+  </div>
+
+ 
+
+      <!-- example of v-html usage (allowed because content controlled) -->
+      <div class="muted small" v-html="modalHintHtml"></div>
+    </div>
+  </div>
+
+  <script src="js/stok-app.js"></script>
+</body>
+</html>

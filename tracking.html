@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tracking DO</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/vue@3"></script>
+</head>
+<body>
+  <div id="trackingApp" class="app-layout">
+    <aside class="sidebar">
+      <h2>Menu</h2>
+      <nav>
+        <a href="index.html">🏠 Menu Utama</a>
+        <a href="stok.html">📦 Stok</a>
+        <a href="tracking.html" class="active">🚚 Tracking DO</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <header class="content-header">
+        <h2>Tracking DO</h2>
+      </header>
+
+      <section class="controls">
+        <label>Nomor DO</label>
+        <input v-model="nomorDO" placeholder="Contoh: DO123" />
+        <button class="btn" @click="cekStatus">Cek Status</button>
+        <button class="btn ghost" @click="resetForm">Reset</button>
+      </section>
+
+      <section>
+        <p v-show="status" class="muted">Status: <strong>{{ status }}</strong></p>
+
+        <h4>Riwayat Pencarian</h4>
+        <ul class="list">
+          <li v-for="(s, i) in history" :key="i">
+            {{ s.nomor }} — {{ s.status }} <small class="muted">({{ formatTime(s.time) }})</small>
+            <button class="btn small" @click="useHistory(s.nomor)">Pakai</button>
+          </li>
+          <li v-if="history.length === 0" class="muted">Belum ada riwayat.</li>
+        </ul>
+
+        <div class="controls" style="margin-top:8px;">
+          <button class="btn danger" @click="clearHistory" v-if="history.length">Hapus Riwayat</button>
+          <span class="muted">Total riwayat: {{ history.length }}</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/tracking-app.js"></script>
+</body>
+</html>
